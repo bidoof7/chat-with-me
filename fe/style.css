@@ -1,0 +1,37 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.chat-area {
+  background-color: gray;
+  width: 50%;
+  margin: 0 auto;
+}
+
+#my-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.message {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.my-message {
+  align-self: flex-end;
+  background-color: #2563eb;
+  color: white;
+}
+
+.other-message {
+  align-self: flex-start;
+  background-color: #e5e7eb;
+  color: #111827;
+}

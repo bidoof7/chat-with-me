@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="" />
+    <link rel="stylesheet" type="" href="style.css">
+    <title>Chat with me</title>
+  </head>
+  <body>
+    <h1 class="heading">Tell me what you want &#x2665</h1>
+    <p id="status"></p>
+    <div class="chat-area">
+      <div id="my-chat">
+      </div>
+ 
+<form id="chat-form">
+    <input
+        type="text"
+        id="message-input"
+        placeholder="Type your message..."
+        autocomplete="off"
+    />
+
+    <button type="submit">Send</button>
+</form>
+    </div>
+  </body>
+  <script type="text/javascript" src="socket.js"></script>
+</html>
