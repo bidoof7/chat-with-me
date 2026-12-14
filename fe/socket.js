@@ -1,75 +1,148 @@
-const chatSocket = new WebSocket("ws://localhost:8080/ws");
 const chatForm = document.getElementById("chat-form");
 const messageInput = document.getElementById("message-input");
 const messages = document.getElementById("my-chat");
 
-// Connection established
-chatSocket.onopen = () => {
-  socket.send("Hello from client");
-};
+let myClientId = null;
+let chatSocket = null;
 
-// Receive message
-chatSocket.onmessage = (event) => {
-  // Display message
-  const message = JSON.parse(event.data);
+// Create WebSocket connection
+function connectWebSocket() {
+    // Avoid creating duplicate connections
+    if (
+        chatSocket &&
+        (
+            chatSocket.readyState === WebSocket.OPEN ||
+            chatSocket.readyState === WebSocket.CONNECTING
+        )
+    ) {
+        return;
+    }
 
-  switch (message.type) {
-    case "connected":
-      myClientId = message.clientId;
+    chatSocket = new WebSocket("ws://localhost:8080/ws");
 
-      console.log("My Client ID:", myClientId);
-      break;
+    // Connection established
+    chatSocket.onopen = () => {
+        console.log("Connected to chat server");
+    };
 
-    case "chat":
-      renderMessage(message.clientId, message.content);
-      break;
-  }
-};
+    // Receive message
+    chatSocket.onmessage = (event) => {
+        const message = JSON.parse(event.data);
 
-// Connection closed
-chatSocket.onclose = () => {
-  console.log("Disconnected");
-};
+        switch (message.type) {
+            case "connected":
+                myClientId = message.clientId;
+                break;
 
+            case "chat":
+                renderMessage(message);
+                break;
+        }
+    };
+
+    // Connection closed
+    chatSocket.onclose = (event) => {
+        console.log("WebSocket closed:", {
+            code: event.code,
+            reason: event.reason,
+            wasClean: event.wasClean
+        });
+
+        myClientId = null;
+    };
+
+    // Connection error
+    chatSocket.onerror = (error) => {
+        console.error("WebSocket error:", error);
+    };
+}
+
+// Send message
 chatForm.addEventListener("submit", (event) => {
-  // Prevent browser from reloading the page
-  event.preventDefault();
+    event.preventDefault();
 
-  // Get input value
-  const message = messageInput.value.trim();
+    const content = messageInput.value.trim();
 
-  // Validate input
-  if (!message) {
-    return;
-  }
+    if (!content) {
+        return;
+    }
 
-  if (socket.readyState !== WebSocket.OPEN) {
-    console.error("WebSocket is not connected");
-    return;
-  }
+    if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
+        console.error("WebSocket is not connected");
+        return;
+    }
 
-  chatSocket.send(message);
+    chatSocket.send(content);
 
-  // Clear input
-  messageInput.value = "";
-  messageInput.focus();
+    messageInput.value = "";
+    messageInput.focus();
+
+    scrollToBottom();
 });
 
-function renderMessage(clientId, content) {
-  const messageElement = document.createElement("div");
+// Initialize chat after authentication
+async function initializeChat(user) {
+    myUserId = user.id;
 
-  const isMe = clientId === myClientId;
+    await loadMessages();
 
-  messageElement.classList.add(isMe ? "my-message" : "other-message");
+    connectWebSocket();
+}
 
-  const sender = document.createElement("strong");
+// Render message
+function renderMessage(message) {
+    const messageElement = document.createElement("div");
 
-  sender.textContent = isMe ? "You" : `Client ${clientId.slice(0, 8)}`;
+    const isMe = message.userId === myUserId;
 
-  const messageContent = document.createElement("p");
-  messageContent.textContent = content;
+    messageElement.classList.add(
+        "message",
+        isMe ? "my-message" : "other-message"
+    );
 
-  messageElement.append(sender, messageContent);
+    const sender = document.createElement("strong");
 
-  messages.appendChild(messageElement);
+    sender.textContent = isMe
+        ? "You"
+        : `UserID ${(message.userId || "").slice(0, 6)}`;
+
+    const messageContent = document.createElement("p");
+    messageContent.textContent = message.content;
+
+    messageElement.append(sender, messageContent);
+
+    messages.appendChild(messageElement);
+}
+
+async function loadMessages() {
+    try {
+        const response = await fetch(
+            "http://localhost:8080/api/messages",
+            {
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load messages");
+        }
+
+        const history = await response.json();
+
+        messages.innerHTML = "";
+
+        history.forEach(message => {
+            renderMessage(message);
+        });
+
+        scrollToBottom()
+    } catch (error) {
+        console.error("Load messages failed:", error);
+    }
+}
+
+function scrollToBottom() {
+  requestAnimationFrame(() => {
+    messages.scrollTop = messages.scrollHeight;
+  });
 }

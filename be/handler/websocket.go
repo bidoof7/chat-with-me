@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bidoof7/chat-with-me/auth"
 	"github.com/bidoof7/chat-with-me/hub"
 	"github.com/bidoof7/chat-with-me/model"
 	"github.com/bidoof7/chat-with-me/repository"
@@ -18,34 +19,36 @@ func WSHandler(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	conn, err := upgrader.Upgrade(w, r, nil)
-	if err != nil {
-		log.Println("WebSocket upgrade error:", err)
+	userID, ok := auth.GetUserIDFromContext(r.Context())
+	if !ok || userID == "" {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
+	log.Println("[WS] Request received")
+	log.Println("[WS] Origin:", r.Header.Get("Origin"))
+
+	conn, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		log.Println("[WS] Upgrade failed:", err)
+		return
+	}
+
+	log.Println("[WS] Upgrade successful")
+
 	client := &hub.Client{
-		ID:   generateClientID(),
-		Conn: conn,
+		ID:     generateClientID(),
+		UserID: userID,
+		Conn:   conn,
+		Send:   make(chan []byte, 256),
 	}
 
 	chatHub.Register(client)
+	go client.WritePump()
 
 	defer func() {
 		chatHub.Unregister(client)
-		conn.Close()
 	}()
-
-	// Gửi client ID cho FE.
-	welcome := model.Message{
-		Type:     "connected",
-		ClientID: client.ID,
-	}
-
-	if err := conn.WriteJSON(welcome); err != nil {
-		log.Println("Cannot send welcome:", err)
-		return
-	}
 
 	for {
 		_, payload, err := conn.ReadMessage()
@@ -63,6 +66,7 @@ func WSHandler(
 		message := model.Message{
 			Type:      "chat",
 			ClientID:  client.ID,
+			UserID:    client.UserID,
 			Content:   content,
 			CreatedAt: time.Now().UTC(),
 		}

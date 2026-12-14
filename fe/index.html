@@ -8,23 +8,37 @@
     <title>Chat with me</title>
   </head>
   <body>
-    <h1 class="heading">Tell me what you want &#x2665</h1>
-    <p id="status"></p>
-    <div class="chat-area">
-      <div id="my-chat">
-      </div>
- 
-<form id="chat-form">
-    <input
-        type="text"
-        id="message-input"
-        placeholder="Type your message..."
-        autocomplete="off"
-    />
+    <!-- Authentication screen -->
+    <div id="auth-screen" class="auth-screen hidden">
+        <div class="auth-card">
+            <h1>Chat With Me</h1>
+            <p>Sign in to chatting.</p>
 
-    <button type="submit">Send</button>
-</form>
+            <button id="google-login">
+                Google
+            </button>
+        </div>
+    </div>
+    <div id="chat-app" class="hidden">
+      <h1>
+        Tell me &#x2665 
+        <span id="user-info"></span>
+      </h1>
+      <p id="status"></p>
+      <div class="chat-area">
+        <div id="my-chat" class="messages"></div>
+        <form id="chat-form">
+          <input
+              type="text"
+              id="message-input"
+              placeholder="Type your message..."
+              autocomplete="off"
+          />
+          <button type="submit">Send</button>
+        </form>
+      </div>
     </div>
   </body>
   <script type="text/javascript" src="socket.js"></script>
+  <script type="text/javascript" src="auth.js"></script>
 </html>

@@ -7,8 +7,10 @@ import (
 )
 
 type Client struct {
-	ID   string
-	Conn *websocket.Conn
+	ID     string
+	UserID string
+	Conn   *websocket.Conn
+	Send   chan []byte
 }
 
 type Hub struct {
@@ -42,28 +44,68 @@ func (h *Hub) Run() {
 		select {
 		case client := <-h.register:
 			h.clients[client] = true
-			log.Printf("Client joined: ID=%s, Total:%d", client.ID, len(h.clients))
+
+			log.Printf(
+				"Client joined: ID=%s, UserID=%s, Total=%d",
+				client.ID,
+				client.UserID,
+				len(h.clients),
+			)
 
 		case client := <-h.unregister:
 			if h.clients[client] {
 				delete(h.clients, client)
-				client.Conn.Close()
+				close(client.Send)
+
 				log.Printf("Client left: ID=%s, Total:%d", client.ID, len(h.clients))
 			}
 
 		case message := <-h.broadcast:
 			for client := range h.clients {
-				err := client.Conn.WriteMessage(
-					websocket.TextMessage,
-					message,
-				)
+				select {
+				case client.Send <- message:
+					// Message queued successfully.
 
-				if err != nil {
+				default:
+					// Client is too slow to receive messages.
 					delete(h.clients, client)
-					client.Conn.Close()
-					log.Println("Write error:", err)
+					close(client.Send)
+
+					log.Printf(
+						"Client removed: ID=%s, send buffer full",
+						client.ID,
+					)
 				}
 			}
+		}
+	}
+}
+
+// WritePump is the only goroutine allowed to write
+// application messages to this WebSocket connection.
+func (c *Client) WritePump() {
+	defer c.Conn.Close()
+
+	for {
+		message, ok := <-c.Send
+
+		if !ok {
+			// Hub closed the Send channel.
+			c.Conn.WriteMessage(
+				websocket.CloseMessage,
+				[]byte{},
+			)
+			return
+		}
+
+		err := c.Conn.WriteMessage(
+			websocket.TextMessage,
+			message,
+		)
+
+		if err != nil {
+			log.Println("WebSocket write error:", err)
+			return
 		}
 	}
 }

@@ -1,0 +1,9 @@
+.git
+.env
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+coverage*
+vendor/
