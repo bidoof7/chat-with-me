@@ -227,7 +227,7 @@ func (g *GoogleAuth) Callback(w http.ResponseWriter, r *http.Request) {
 		Value:    appToken,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   g.secure,
+		Secure:   true,
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   24 * 60 * 60,
 	})
