@@ -1,5 +1,3 @@
-const API_URL = "https://chat-with-me-ilel.onrender.com";
-
 const authScreen = document.getElementById("auth-screen");
 const chatApp = document.getElementById("chat-app");
 

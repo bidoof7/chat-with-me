@@ -1,4 +1,3 @@
-const API_URL = "https://chat-with-me-ilel.onrender.com";
 const chatForm = document.getElementById("chat-form");
 const messageInput = document.getElementById("message-input");
 const messages = document.getElementById("my-chat");
@@ -19,8 +18,6 @@ function connectWebSocket() {
     ) {
         return;
     }
-
-    const WS_URL = API_URL.replace(/^http/, "ws");
 
     chatSocket = new WebSocket(`${WS_URL}/ws`);
 
