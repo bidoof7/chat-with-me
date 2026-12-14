@@ -24,7 +24,7 @@ func main() {
 	mongoURI := os.Getenv("MONGO_URI")
 
 	if mongoURI == "" {
-		mongoURI = "mongodb://localhost:27017"
+		log.Fatal("MONGO_URI environment variable is required")
 	}
 
 	database, err := db.ConnectMongoDB(mongoURI)
@@ -89,11 +89,15 @@ func main() {
 		),
 	)
 
-	log.Println("Server running at :8080")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
+	log.Printf("Server running at :%s", port)
 	log.Fatal(
 		http.ListenAndServe(
-			":8080",
+			":"+port,
 			middleware.CORS(http.DefaultServeMux),
 		),
 	)
