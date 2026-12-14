@@ -16,19 +16,36 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-func checkOrigin(r *http.Request) bool {
-	origin := r.Header.Get("Origin")
+//	var allowedOrigins = map[string]bool{
+//		"https://app.example.com": true,
+//	}
+//
+//	var upgrader = websocket.Upgrader{
+//		HandshakeTimeout:  5 * time.Second,
+//		ReadBufferSize:    1024,
+//		WriteBufferSize:   1024,
+//		EnableCompression: false,
+//
+//		CheckOrigin: func(r *http.Request) bool {
+//			origin := r.Header.Get("Origin")
+//
+//			return allowedOrigins[origin]
+//		},
+//	}
+var upgrader = websocket.Upgrader{
+	CheckOrigin: func(r *http.Request) bool {
+		origin := r.Header.Get("Origin")
 
-	allowedOrigins := map[string]bool{
-		"http://localhost:5500": true,
-	}
+		allowedOrigins := map[string]bool{
+			"http://localhost:5500": true,
+		}
 
-	frontendURL := os.Getenv("FRONTEND_URL")
-	if frontendURL != "" {
-		allowedOrigins[frontendURL] = true
-	}
-
-	return allowedOrigins[origin]
+		frontendURL := os.Getenv("FRONTEND_URL")
+		if frontendURL != "" {
+			allowedOrigins[frontendURL] = true
+		}
+		return allowedOrigins[origin]
+	},
 }
 
 type Client struct {
@@ -118,7 +135,7 @@ func HandleIncomingMessage(
 		return
 	}
 
-	response, err := json.Marshal(map[string]interface{}{
+	response, err := json.Marshal(map[string]any{
 		"type":      "chat",
 		"clientId":  message.ClientID,
 		"content":   message.Content,
