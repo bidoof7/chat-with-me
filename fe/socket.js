@@ -1,8 +1,10 @@
+const API_URL = "https://chat-with-me-ilel.onrender.com";
 const chatForm = document.getElementById("chat-form");
 const messageInput = document.getElementById("message-input");
 const messages = document.getElementById("my-chat");
 
 let myClientId = null;
+let myUserId = null;
 let chatSocket = null;
 
 // Create WebSocket connection
@@ -18,7 +20,9 @@ function connectWebSocket() {
         return;
     }
 
-    chatSocket = new WebSocket("ws://localhost:8080/ws");
+    const WS_URL = API_URL.replace(/^http/, "ws");
+
+    chatSocket = new WebSocket(`${WS_URL}/ws`);
 
     // Connection established
     chatSocket.onopen = () => {
@@ -117,7 +121,7 @@ function renderMessage(message) {
 async function loadMessages() {
     try {
         const response = await fetch(
-            "http://localhost:8080/api/messages",
+            `${API_URL}/api/messages`,
             {
                 credentials: "include"
             }

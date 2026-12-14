@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080";
+const API_URL = "https://chat-with-me-ilel.onrender.com";
 
 const authScreen = document.getElementById("auth-screen");
 const chatApp = document.getElementById("chat-app");
@@ -23,7 +23,7 @@ async function checkAuth() {
     showLogin();
 
     try {
-        const response = await fetch(`http://localhost:8080/api/me`, {
+        const response = await fetch(`${API_URL}/api/me`, {
             method: "GET",
             credentials: "include",
         });
@@ -44,7 +44,7 @@ async function checkAuth() {
 }
 
 googleLoginButton.addEventListener("click", () => {
-    window.location.href = `http://localhost:8080/auth/google/login`;
+    window.location.href = `${API_URL}/auth/google/login`;
 });
 
 // logoutButton.addEventListener("click", async () => {

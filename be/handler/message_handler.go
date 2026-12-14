@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -15,28 +16,19 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-//	var allowedOrigins = map[string]bool{
-//		"https://app.example.com": true,
-//	}
-//
-//	var upgrader = websocket.Upgrader{
-//		HandshakeTimeout:  5 * time.Second,
-//		ReadBufferSize:    1024,
-//		WriteBufferSize:   1024,
-//		EnableCompression: false,
-//
-//		CheckOrigin: func(r *http.Request) bool {
-//			origin := r.Header.Get("Origin")
-//
-//			return allowedOrigins[origin]
-//		},
-//	}
-var upgrader = websocket.Upgrader{
-	CheckOrigin: func(r *http.Request) bool {
-		origin := r.Header.Get("Origin")
+func checkOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
 
-		return origin == "http://localhost:5500"
-	},
+	allowedOrigins := map[string]bool{
+		"http://localhost:5500": true,
+	}
+
+	frontendURL := os.Getenv("FRONTEND_URL")
+	if frontendURL != "" {
+		allowedOrigins[frontendURL] = true
+	}
+
+	return allowedOrigins[origin]
 }
 
 type Client struct {
