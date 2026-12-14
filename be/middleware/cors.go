@@ -1,16 +1,20 @@
 package middleware
 
-import "net/http"
+import (
+	"net/http"
+	"os"
+)
 
 func CORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
 
-		allowedOrigins := map[string]bool{
-			"http://localhost:5500": true,
-		}
+		frontendURL := os.Getenv("FRONTEND_URL")
 
-		if allowedOrigins[origin] {
+		allowed := origin == "http://localhost:5500" ||
+			(frontendURL != "" && origin == frontendURL)
+
+		if allowed {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
 			w.Header().Set(
